@@ -1,0 +1,60 @@
+### Semana 01 — Catálogo de produtos
+# Chamadas HTTP do endpoint /api/products (sucesso e erro).
+# Compatível com o REST Client do VS Code e o HTTP Client do IntelliJ.
+# Suba a aplicação antes: ./mvnw spring-boot:run
+# Para rodar daqui, selecione uma requisição e dispare-a no cliente HTTP.
+
+@host = http://localhost:8080
+@contentType = application/json
+
+### Sucesso: listar todos os produtos -> 200 OK
+GET {{host}}/api/products
+Accept: {{contentType}}
+
+### Sucesso: consultar produto por ID -> 200 OK
+GET {{host}}/api/products/1
+Accept: {{contentType}}
+
+### Sucesso: criar produto (ID gerado no servidor) -> 201 Created + header Location
+# A resposta traz o Location e o eco do X-Request-Id enviado abaixo.
+POST {{host}}/api/products
+Content-Type: {{contentType}}
+X-Request-Id: semana-01-create
+
+{
+  "name": "Monitor",
+  "description": "27 inch display",
+  "price": 899.00
+}
+
+### Erro: produto inexistente -> 404 Not Found + { code: NOT_FOUND }
+GET {{host}}/api/products/99
+Accept: {{contentType}}
+
+### Erro: nome vazio -> 400 Bad Request + { code: VALIDATION_ERROR }
+POST {{host}}/api/products
+Content-Type: {{contentType}}
+
+{
+  "name": "  ",
+  "price": 10.00
+}
+
+### Erro: preço negativo -> 400 Bad Request + { code: VALIDATION_ERROR }
+POST {{host}}/api/products
+Content-Type: {{contentType}}
+
+{
+  "name": "Monitor",
+  "price": -1.00
+}
+
+### Erro: conteúdo inválido (JSON malformado) -> 400 Bad Request + { code: MALFORMED_REQUEST }
+POST {{host}}/api/products
+Content-Type: {{contentType}}
+
+{ not json
+
+### Verificação de saúde exposta ao laboratório -> 200 OK
+GET {{host}}/actuator/health
+Accept: {{contentType}}
